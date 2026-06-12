@@ -1,0 +1,21 @@
+{
+  "words": [
+    { "text": "Welcome", "start": 10.0, "end": 10.6 },
+    { "text": "to", "start": 10.6, "end": 11.2 },
+    { "text": "the", "start": 11.2, "end": 11.8 },
+    { "text": "show.", "start": 11.8, "end": 12.4 },
+    { "text": "Today", "start": 12.4, "end": 13.0 },
+    { "text": "we", "start": 13.0, "end": 13.6 },
+    { "text": "talk", "start": 13.6, "end": 14.2 },
+    { "text": "about", "start": 14.2, "end": 14.8 },
+    { "text": "startups", "start": 14.8, "end": 15.4 },
+    { "text": "and", "start": 15.4, "end": 16.0 },
+    { "text": "venture", "start": 16.0, "end": 16.6 },
+    { "text": "capital,", "start": 16.6, "end": 17.2 },
+    { "text": "that", "start": 17.2, "end": 17.8 },
+    { "text": "is", "start": 17.8, "end": 18.4 },
+    { "text": "the", "start": 18.4, "end": 19.0 },
+    { "text": "best", "start": 19.0, "end": 19.6 },
+    { "text": "part.", "start": 19.6, "end": 20.2 }
+  ]
+}
