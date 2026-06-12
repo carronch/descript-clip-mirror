@@ -28,7 +28,6 @@ program
   .option("--video-src <path>", "video media path/URL for FCPXML output")
   .option("--push", "create the composition in Descript via the API")
   .option("--project <id>", "Descript video project id (with --push)")
-  .option("--source <id>", "Descript video source/media id (with --push)")
   .option("--name <name>", "composition name (with --push)", "Mirrored from audio")
   .option("--dry-run", "with --push, print the API request instead of sending it")
   .action(run);
@@ -81,7 +80,6 @@ async function run(opts: Record<string, string | boolean>): Promise<void> {
   if (opts.push) {
     await pushToDescript(result.clips, {
       project: opts.project as string | undefined,
-      source: opts.source as string | undefined,
       name: String(opts.name),
       dryRun: Boolean(opts.dryRun),
     });
@@ -112,17 +110,23 @@ function renderFormat(
 
 async function pushToDescript(
   clips: ReturnType<typeof mirror>["clips"],
-  opts: { project?: string; source?: string; name: string; dryRun: boolean },
+  opts: { project?: string; name: string; dryRun: boolean },
 ): Promise<void> {
   const apiKey = process.env.DESCRIPT_API_KEY;
   if (!apiKey) fail("--push needs DESCRIPT_API_KEY in the environment (copy .env.example to .env).");
   if (!opts.project) fail("--push needs --project <videoProjectId>.");
-  if (!opts.source) fail("--push needs --source <videoSourceId>.");
 
   const client = new DescriptClient({ apiKey: apiKey!, dryRun: opts.dryRun });
   console.log(opts.dryRun ? "Dry run — building Descript API request…" : "Pushing composition to Descript…");
-  const res = await client.createComposition(opts.project!, opts.name, opts.source!, clips);
-  console.log(JSON.stringify(res, null, 2));
+  const job = await client.createComposition(opts.project!, opts.name, clips);
+  console.log(JSON.stringify(job, null, 2));
+  if (opts.dryRun || !job.job_id) return;
+
+  console.log(`Waiting for Descript job ${job.job_id}…`);
+  const done = await client.waitForJob(job.job_id);
+  console.log(`Job finished (state: ${done.job_state ?? "unknown"}).`);
+  if (done.result?.agent_response) console.log(done.result.agent_response);
+  if (job.project_url) console.log(`Open the project: ${job.project_url}`);
 }
 
 function fail(msg: string): never {
